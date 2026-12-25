@@ -1,0 +1,916 @@
+% Short answers to four questions on degrees, distances and eigenvalues of graphs. Dylan Ireland, December 2026.
+% One file, the references are at the end. Compile with pdflatex, two runs.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Short answers to four questions on degrees, distances and eigenvalues of graphs},
+pdfauthor={Dylan Ireland}}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.3in}
+\calclayout
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{question}[theorem]{Question}
+\numberwithin{equation}{section}
+
+\newcommand{\Mad}{\operatorname{Mad}}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\NA}{\mathcal A}
+\newcommand{\norm}[1]{\|#1\|}
+\newcommand{\file}[1]{\texttt{#1}}
+
+\title[Short answers to four questions on graphs]{Short answers to four questions on degrees, distances\\ and
+eigenvalues of graphs}
+\author{Dylan Ireland}
+\date{December 2026}
+\subjclass[2020]{05C35, 05C50, 05C07, 05C09, 05C12, 05C22}
+\keywords{maximum average degree, Nordhaus-Gaddum inequality, graph energy, inverse sum indeg index, transmission,
+gain graph, normalized Laplacian}
+
+\begin{document}
+
+\begin{abstract}
+We answer four published questions, each in a section that can be read alone. (1) Caro and Tuza asked for the largest
+product of the maximum average degrees of a graph with $n$ vertices and its complement. Only a complete graph $K_x$
+with isolated vertices and its complement attain it, where $x$ is about $n/\sqrt3$. The same proof gives the extremal
+graphs for the sum, another problem in their paper. (2) Hafeez and Farooq conjectured that the path has the largest
+inverse sum indeg energy of all trees with $n$ vertices. This is true only for $n\le6$ and $n=8$. (3) Antunovi\'c,
+Kokan, Vojkovi\'c and Vuki\v{c}evi\'c conjectured that the largest exponentially weighted transmission in a connected
+graph is at least that of the cycle. We prove this for every decreasing function of the distance, with equality only
+for paths and cycles. (4) Kannan, Kumar and Pragada conjectured that a connected gain graph is balanced if its
+normalized Laplacian has the same spectral radius as that of the underlying graph. We find all counterexamples with
+four vertices, the smallest possible number.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+This paper answers four questions from four papers. They ask for the graphs that make some number as large or as small as
+possible, or what follows if two numbers agree. The numbers are made from the degrees of the vertices, from distances, or
+from eigenvalues. Table~\ref{tab:questions} lists the questions in the order of the sections. Every section can be
+read alone. It contains the definitions, the question with its source, the answer, a complete proof, and what was
+known before.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lp{3.6cm}p{5.6cm}p{4.3cm}@{}}
+\toprule
+& Source & Question & Answer\\
+\midrule
+2 & Caro, Tuza \cite{CT}, Problems 46 and 50
+  & Which graphs with $n$ vertices have the largest product, and which have the largest sum, of $\Mad(G)$ and
+    $\Mad(\overline G)$?
+  & In both cases only one $K_x$, or two for some $n$, with $n-x$ isolated vertices, and its complement\\[3pt]
+3 & Hafeez, Farooq \cite{HF}, Conjecture 4.10
+  & Does the path have the largest inverse sum indeg energy of all trees with $n$ vertices?
+  & Only for $n\le6$ and $n=8$\\[3pt]
+4 & Antunovi\'c, Kokan, Vojkovi\'c, Vuki\v{c}evi\'c \cite{AKVV}, Conjecture 5
+  & Is the largest value of $\sum_{v\ne u}d(u,v)\lambda^{d(u,v)}$ at least its value for the cycle, if
+    $0<\lambda<\frac12$?
+  & Yes, with equality only for $P_n$ and $C_n$\\[3pt]
+5 & Kannan, Kumar, Pragada \cite{KKP}, Conjecture 4.7
+  & Is a connected gain graph $\Phi$ on $G$ balanced if $\LL(\Phi)$ and $\LL(G)$ have the same spectral radius?
+  & No. Four vertices are enough, and three are not\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The four questions. The numbers on the left are those of the sections.}\label{tab:questions}
+\end{table}
+
+Two of the four guesses are right and two are wrong. In two sections we prove more than was asked: the proof in
+Section~\ref{sec:mad} answers two questions at once, and the theorem in Section~\ref{sec:dist} holds for all
+decreasing functions of the distance. In Section~\ref{sec:gain} we find all counterexamples with the smallest number
+of vertices.
+
+Graphs are finite and have no loops and no multiple edges, unless something else is said. We write $P_n$, $C_n$ and
+$K_n$ for the path, the cycle and the complete graph with $n$ vertices, $\overline G$ for the complement of $G$, $d_v$
+for the degree of a vertex $v$, and $d(u,v)$ for the distance of two vertices.
+
+One statement of the paper depends on a computation. In Section~\ref{sec:isi} the trees with at most $8$ vertices, and
+one tree with $n$ vertices for every $n$ from $9$ to $96$, are compared with the path by a program that works with
+whole numbers and has no rounding errors. All other proofs are complete without programs. Section~\ref{sec:programs}
+describes the programs that accompany the paper. They also test the other statements.
+
+\section{The maximum average degree of a graph and its complement}\label{sec:mad}
+
+\subsection{The questions}
+
+Let $|H|$ be the number of vertices and $e(H)$ the number of edges of a graph $H$. The \emph{maximum average degree}
+of a graph $G$ is
+\[
+  \Mad(G)=\max\Bigl\{\frac{2e(H)}{|H|}:\ H\text{ is a subgraph of }G\text{ with }|H|\ge1\Bigr\}.
+\]
+Caro and Tuza \cite{CT} study the largest sum of the numbers $\Mad(G_1),\dots,\Mad(G_k)$ if the edges of $K_n$ are
+distributed among $k$ graphs. For $k=2$ they prove \cite[Theorem 18]{CT} that every graph $G$ with $n\ge3$ vertices
+satisfies
+\begin{equation}\label{eq:sum}
+  \Mad(G)+\Mad(\overline G)\le M(2,n)=n-1+\frac1n\Bigl\lfloor\frac{(n-1)^2}4\Bigr\rfloor ,
+\end{equation}
+with equality if $G$ consists of a complete graph with $\lfloor(n+1)/2\rfloor$ or $\lceil(n+1)/2\rceil$ vertices and
+of isolated vertices. Two of the problems at the end of their paper are the following.
+
+\begin{question}[{\cite[Problem 46]{CT}}]\label{q:product}
+Determine $\max\{\Mad(G)\cdot\Mad(\overline G)\}$ over the graphs $G$ of order $n$. In particular, is this quantity
+maximized by a pair $G=K_x$, $\overline G=K_n-K_x$, similarly to $\max\{\Mad(G)+\Mad(\overline G)\}$?
+\end{question}
+
+\begin{question}[{\cite[Problem 50]{CT}}]\label{q:sum}
+Characterize the extremal graphs for $M(2,n)$ determined in Theorem 18.
+\end{question}
+
+We quote the extended version of \cite{CT} on arXiv, to which the published one refers. There the authors show that
+for $n\to\infty$ the upper limit of $n^{-2}\max\Mad(G)\Mad(\overline G)$ is at most $25/64=0.3906\dots$, and that the
+lower limit is at least $2/\sqrt{27}=0.3849\dots$ \cite[Proposition 47]{CT}. The lower bound comes from $G=K_x$ with
+$x\approx n/\sqrt3$. For a related parameter, the fractional arboricity, which is the largest value of $e(H)/(|H|-1)$
+over the subgraphs with at least two vertices, Lai and Weng \cite{LW} proved inequalities of this kind in 1995, see
+also the survey \cite{AHsurvey}.
+
+\subsection{The answer}
+
+For integers $1\le x\le n$ let
+\[
+  f_n(x)=\frac{(x-1)(n-x)(n+x-1)}n,\qquad M(n)=\max_{1\le x\le n}f_n(x).
+\]
+
+\begin{theorem}\label{thm:mad}
+Let $G$ be a graph with $n\ge3$ vertices.
+
+\textup{(a)} We have $\Mad(G)\Mad(\overline G)\le M(n)$. Equality holds if and only if $G$ or $\overline G$ consists
+of a complete graph $K_x$ and $n-x$ isolated vertices, where $f_n(x)=M(n)$.
+
+\textup{(b)} Equality holds in \eqref{eq:sum} if and only if $G$ or $\overline G$ consists of a complete graph $K_x$
+and $n-x$ isolated vertices, where $x=\lfloor(n+1)/2\rfloor$ or $x=\lceil(n+1)/2\rceil$.
+\end{theorem}
+
+\begin{proposition}\label{prop:x}
+Let $n\ge2$. The largest $x$ with $f_n(x)=M(n)$ is
+\[
+  x_n=\Bigl\lfloor\frac{7+\sqrt{12n^2-12n+1}}6\Bigr\rfloor .
+\]
+It is the only one, except when $n(n-1)=y(3y-1)$ for a positive integer $y$. Then $y=x_n-1$, and $y$ and $y+1$ are the
+two integers with this property. The exceptions are infinitely many. The first ones are $n=2,21,286,3977,55386$.
+Moreover, $M(n)/n^2$ tends to $2/\sqrt{27}$ for $n\to\infty$.
+\end{proposition}
+
+For $n=3,\dots,10$ the value of $M(n)$ is $\frac43,\,3,\,\frac{28}5,\,9,\,\frac{90}7,\,18,\,\frac{70}3,\,30$, attained
+for $x=2,3,3,4,4,5,6,6$. The first $n\ge3$ with two different extremal cliques are $n=21$, where $x=12$ and $x=13$,
+and $n=286$, where $x=165$ and $x=166$.
+
+\subsection{The proof}
+
+\begin{lemma}\label{lem:Mlow}
+For $n\ge3$ we have $M(n)\ge\frac18(n-1)(3n-4)$.
+\end{lemma}
+
+\begin{proof}
+If $n$ is odd, then $8nf_n(\frac{n+1}2)=(n-1)^2(3n-1)=n(n-1)(3n-4)+(n-1)$. If $n$ is even, then $8f_n(\frac
+n2+1)=3n(n-2)=(n-1)(3n-4)+(n-4)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:mad}]
+Let $X$ and $Y$ be sets of vertices such that the graph that $G$ induces on $X$ has the average degree $p=\Mad(G)$ and
+the graph that $\overline G$ induces on $Y$ has the average degree $q=\Mad(\overline G)$. Let $a=|X|$ and $b=|Y|$. We
+may exchange $G$ and $\overline G$, so let $a\le b$. Clearly $p\le a-1$ and $q\le b-1$.
+
+\medskip
+\emph{Case 1: $a+b\le n+1$.} Then $pq\le(a-1)(b-1)\le\frac14(n-1)^2<\frac18(n-1)(3n-4)\le M(n)$, because
+$2(n-1)<3n-4$. Also $p+q\le a+b-2\le n-1<M(2,n)$, because $\frac14(n-1)^2\ge1$.
+
+\medskip
+Now let $a+b\ge n+2$. Then $X$ and $Y$ have at least $a+b-n\ge2$ common vertices, and a pair of common vertices is an
+edge of only one of the two graphs. So the edges of $G$ in $X$ and the edges of $\overline G$ in $Y$ together are at
+most as many as the pairs of vertices that lie in $X$ or in $Y$. This gives
+\begin{equation}\label{eq:pairs}
+  ap+bq\le a(a-1)+b(b-1)-(a+b-n)(a+b-n-1)=n(n-1)-2(n-a)(n-b).
+\end{equation}
+Solved for $q$, this is
+\begin{equation}\label{eq:q}
+  q\le2(n-a)-\frac Kb\qquad\text{with}\quad K=n(n+1)-2na+ap .
+\end{equation}
+
+\medskip
+\emph{Case 2: $a+b\ge n+2$ and $K<0$.} Since $a\le b$, we have $q\le2(n-a)-K/a$, that is,
+\[
+  p+q\le4n-\Bigl(2a+\frac{n(n+1)}a\Bigr).
+\]
+We claim that the bracket is at least $\frac75(2n+1)$, or in other words that $10a^2-7(2n+1)a+5n(n+1)\ge0$. This
+quadratic polynomial in $a$ has the discriminant $49(2n+1)^2-200n(n+1)=49-4n(n+1)$, which is negative for $n\ge4$. For
+$n=3$ the left side is $(2a-5)(5a-12)$, and this is positive for every integer $a$. Hence
+$p+q\le4n-\frac75(2n+1)=\frac15(6n-7)$, and therefore $pq\le\frac1{100}(6n-7)^2$. Now
+\[
+  \frac{(n-1)(3n-4)}8-\frac{(6n-7)^2}{100}=\frac{(3n-1)(n-2)}{200}>0,\qquad
+  \frac{5n-6}4-\frac{6n-7}5=\frac{n-2}{20}>0 .
+\]
+By Lemma~\ref{lem:Mlow} the first inequality gives $pq<M(n)$. Since $M(2,n)\ge\frac14(5n-6)$, the second one gives
+$p+q<M(2,n)$.
+
+\medskip
+\emph{Case 3: $a+b\ge n+2$ and $K\ge0$.} Since $b\le n$, we have
+\begin{equation}\label{eq:qq}
+  q\le2(n-a)-\frac Kn=n-1-\frac{ap}n ,
+\end{equation}
+and equality is possible only if $b=n$ or $K=0$.
+
+For the sum we get $p+q\le n-1+\frac1n\,p(n-a)\le n-1+\frac1n(a-1)(n-a)$. The integers $a-1$ and $n-a$ have the sum
+$n-1$. So their product is at most $\lfloor\frac14(n-1)^2\rfloor$, and $p+q\le M(2,n)$. If equality holds, then $a$ is
+$\lfloor\frac12(n+1)\rfloor$ or $\lceil\frac12(n+1)\rceil$. Then $n-a>0$, and it follows that $p=a-1$.
+
+For the product we may assume that $p>0$. Let $x=\lceil p\rceil+1$. Then $x-2<p\le x-1$, and $2\le x\le a$ because
+$p\le a-1$. By \eqref{eq:qq},
+\begin{equation}\label{eq:psi}
+  pq\le p\Bigl(n-1-\frac{ap}n\Bigr)\le\psi(p)\qquad\text{with}\quad\psi(t)=(n-1)t-\frac{xt^2}n .
+\end{equation}
+The function $\psi$ increases for $0\le t\le\frac{n(n-1)}{2x}$. If $2x(x-1)\le n(n-1)$, then $p\le
+x-1\le\frac{n(n-1)}{2x}$, and
+\[
+  pq\le\psi(p)\le\psi(x-1)=\frac{(x-1)\bigl(n(n-1)-x(x-1)\bigr)}n=f_n(x)\le M(n).
+\]
+Let $2x(x-1)>n(n-1)$. The largest value of $\psi$ is $\frac{n(n-1)^2}{4x}$. We show that
+\begin{equation}\label{eq:large}
+  2n(n-1)<x(3n-4).
+\end{equation}
+Then $pq\le\frac{n(n-1)^2}{4x}<\frac18(n-1)(3n-4)\le M(n)$ by Lemma~\ref{lem:Mlow}. For $n=3$ we have $x\ge3$, and
+\eqref{eq:large} is true. Let $n\ge4$, and suppose that $x(3n-4)\le2n(n-1)$. Then $(x-1)(3n-4)\le2n^2-5n+4$, and
+therefore
+\[
+  2x(x-1)(3n-4)^2\le4n(n-1)(2n^2-5n+4)\le n(n-1)(3n-4)^2,
+\]
+because $(3n-4)^2-4(2n^2-5n+4)=n(n-4)\ge0$. This contradicts $2x(x-1)>n(n-1)$. So \eqref{eq:large} is true, and the
+bound in (a) is proved. If $pq=M(n)$, then we are in the case $2x(x-1)\le n(n-1)$, and there is equality everywhere.
+So $f_n(x)=M(n)$, which is positive, hence $1<x<n$. Since $\psi$ is strictly increasing up to $x-1$, we have $p=x-1$.
+By \eqref{eq:psi} we have $a=x$, and there is equality in \eqref{eq:qq}.
+
+\medskip
+\emph{Equality.} We have seen that equality in the bound for the sum or for the product is possible only in Case 3,
+with equality in \eqref{eq:qq}, and only if $p=a-1$ and $1<a<n$, where $a$ is one of the numbers $x$ in (b) or in (a).
+Then $X$ induces a complete graph in $G$, and $K=n(n+1)-2na+a(a-1)=(n-a)(n-a+1)>0$. So $b=n$, and \eqref{eq:qq} says
+that $\overline G$ has $\frac12nq=\frac12n(n-1)-\frac12a(a-1)$ edges. Hence $G$ has $\frac12a(a-1)$ edges. These are
+the edges in $X$, and $G$ consists of $K_a$ and $n-a$ isolated vertices.
+
+Conversely, let $G$ consist of $K_x$ and $n-x$ isolated vertices, where $1<x<n$. Then $\Mad(G)=x-1$, and
+$\Mad(\overline G)$ is at least the average degree of $\overline G$, which is
+$\frac1n\bigl(n(n-1)-x(x-1)\bigr)=\frac1n(n-x)(n+x-1)$. So the product is at least $f_n(x)$, and the sum is at least
+$n-1+\frac1n(x-1)(n-x)$. For the numbers $x$ in the theorem these are the upper bounds.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:x}]
+A short computation gives $n\bigl(f_n(x+1)-f_n(x)\bigr)=n^2-n-(3x^2-x)$. Since $3x^2-x$ increases for $x\ge1$, the
+function $f_n$ increases as long as $3x^2-x<n^2-n$, and decreases as soon as $3x^2-x>n^2-n$. Let $y$ be the largest
+integer with $3y^2-y\le n^2-n$. Then $y\ge1$, and $y+1$ is the largest integer at which $f_n$ is maximal. The integer
+$y$ is another one if $3y^2-y=n^2-n$, and otherwise there is no other one. Solving the quadratic inequality we get
+$y=\bigl\lfloor\frac16(1+\sqrt{12n^2-12n+1})\bigr\rfloor=x_n-1$.
+
+With $u=6y-1$ and $v=2n-1$ the equation $3y^2-y=n^2-n$ becomes $u^2-3v^2=-2$. If $(u,v)$ is a solution with
+$u\equiv5\pmod6$ and odd $v$, then so is $(7u+12v,4u+7v)$. Starting from $(5,3)$, that is $y=1$ and $n=2$, we get
+infinitely many exceptions. The first ones were found by trying all $n$ up to $60000$. Finally, $x_n/n\to1/\sqrt3$,
+and so $M(n)/n^2\to\frac1{\sqrt3}\bigl(1-\frac13\bigr)=2/\sqrt{27}$.
+\end{proof}
+
+With a positive integer $y$ the equation $n(n-1)=y(3y-1)$ says that the triangular number $\frac12n(n-1)$ is also a
+pentagonal number, such as $210$ for $n=21$ and $40755$ for $n=286$.
+
+\section{The inverse sum indeg energy of trees}\label{sec:isi}
+
+\subsection{The question}
+
+The \emph{inverse sum indeg matrix} $S(G)$ of a graph $G$ has a row and a column for every vertex. The entry for two
+adjacent vertices $u$ and $v$ is $d_ud_v/(d_u+d_v)$, and all other entries are $0$. The sum $E(G)$ of the absolute
+values of its eigenvalues is the \emph{inverse sum indeg energy}, or ISI energy, of $G$. It was introduced by Zangi,
+Ghorbani and Eslampour \cite{ZGE}. Hafeez and Farooq \cite{HF} proved bounds for it and stated, on the basis of
+numerical tests, the following conjecture. In the published version it is Conjecture 1.
+
+\begin{conjecture}[Hafeez and Farooq {\cite[Conjecture 4.10]{HF}}]\label{conj:isi}
+Among all trees with $n\ge2$ vertices, the tree with minimal ISI energy is the star and the tree with maximal ISI
+energy is the path $P_n$.
+\end{conjecture}
+
+The statement about the star was proved by Hatefi, Abdollahzadeh Ahangar, Khoeilar and Sheikholeslami \cite{HAKS}. We
+settle the statement about the path.
+
+For $n\ge7$ let $k=\lfloor(n-4)/3\rfloor$ and $r=n-4-3k$, so that $r\in\{0,1,2\}$. The tree $A_n$ consists of a path
+$u_1u_2\cdots u_k$, the \emph{spine}, and of paths that we call legs and that are joined to the spine by an edge at
+one of their ends. There is a leg with two vertices at every $u_i$, a second leg with two vertices at $u_k$, and one
+more leg with $2+r$ vertices at $u_1$. If $k=1$, then $u_1$ has three legs. The tree has $k+2k+2+(2+r)=n$ vertices,
+see Figure~\ref{fig:tree}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw (-2.8,0) -- (7,0);
+\draw[dashed] (-4.2,0) -- (-2.8,0);
+\foreach \x in {0,1.4,2.8,4.2} \draw (\x,0) -- (\x,-2);
+\foreach \x in {-2.8,-1.4,0,1.4,2.8,4.2,5.6,7} \fill (\x,0) circle (2pt);
+\foreach \x in {0,1.4,2.8,4.2} {\fill (\x,-1) circle (2pt); \fill (\x,-2) circle (2pt);}
+\draw[fill=white] (-4.2,0) circle (2pt);
+\node[above] at (0,0.05) {$u_1$};
+\node[above] at (1.4,0.05) {$u_2$};
+\node[above] at (2.8,0.05) {$u_3$};
+\node[above] at (4.2,0.05) {$u_4$};
+\node[above] at (0.7,0) {$\frac32$};
+\node[above] at (4.9,0) {$\frac65$};
+\node[above] at (6.3,0) {$\frac23$};
+\node[right] at (4.2,-0.5) {$\frac65$};
+\node[right] at (4.2,-1.5) {$\frac23$};
+\node[above] at (-3.5,0.05) {$r$ more};
+\end{tikzpicture}
+\caption{The tree $A_n$ for $k=4$, that is, for $n=16+r$, with some of the entries of $S(A_n)$.}\label{fig:tree}
+\end{figure}
+
+\begin{theorem}\label{thm:isi}
+Let $n\ge2$. The path $P_n$ has the largest ISI energy among all trees with $n$ vertices if and only if $n\le6$ or
+$n=8$, and for these $n$ no other tree has this energy. We have $E(A_n)>E(P_n)$ for $n=7$ and for all $n\ge9$.
+Moreover,
+\[
+  \lim_{n\to\infty}\frac{E(P_n)}n=\frac4\pi=1.2732\dots,\qquad \liminf_{n\to\infty}\frac{E(A_n)}n>1.2948 .
+\]
+\end{theorem}
+
+All vertices of the spine have degree $3$. So the entries of $S(A_n)$ are $\frac32$ for the edges of the spine and
+$\frac65$ for the edges between the spine and the legs. In a leg the entry of the last edge is $\frac23$, and all
+other entries are $1$. In $S(P_n)$ with $n\ge4$ the entries of the two edges at the ends are $\frac23$, and all others
+are $1$.
+
+The case $n=7$ can be done by hand. The tree $A_7$ has a vertex $u_1$ with three legs of two vertices. In a suitable
+order of the vertices $S(A_7)$ has the blocks $0,N$ in the first rows and $N^T,0$ in the last rows, where the rows of
+$N$ belong to the three neighbors of $u_1$. Then $NN^T=\frac49I+\frac{36}{25}J$, where $J$ is the $3\times3$ matrix
+with all entries $1$. The eigenvalues of $NN^T$ are $\frac49,\frac49$ and $\frac49+\frac{108}{25}=\frac{1072}{225}$.
+The energy is twice the sum of their square roots. For the path the squares of the positive eigenvalues are the roots
+of $y^3-\frac{44}9y^2+\frac{475}{81}y-\frac{104}{81}=\bigl(y-\frac{13}9\bigr)\bigl(y^2-\frac{31}9y+\frac89\bigr)$.
+This gives
+\[
+  E(A_7)=\frac{40+8\sqrt{67}}{15}=7.0321\dots\;>\;E(P_7)=\frac23\Bigl(\sqrt{13}+\sqrt{31+12\sqrt2}\Bigr)=7.0210\dots
+\]
+
+\subsection{Forests with weights}
+
+For a real symmetric matrix $B$ let $\norm B$ be the sum of the absolute values of its eigenvalues. This is a norm,
+because $\norm B$ is the largest value of the trace of $BZ$ over all symmetric matrices $Z$ with eigenvalues in
+$[-1,1]$. If $U$ is orthogonal, then $\norm{UBU^T}=\norm B$.
+
+\begin{lemma}\label{lem:convex}
+Let $T$ be a forest. For real numbers $w_e$, one for every edge $e$ of $T$, let $T_w$ be the symmetric matrix with the
+entry $w_e$ for the edge $e$ and $0$ elsewhere. Then $\norm{T_w}$ is a convex function of the vector $w$ and depends
+only on the absolute values $|w_e|$. In particular, $\norm{T_w}$ does not increase if some of the numbers $|w_e|$ are
+made smaller, and it does not increase if some edges are removed.
+\end{lemma}
+
+\begin{proof}
+A norm is convex, and $T_w$ depends linearly on $w$. Let $e$ be an edge. If we remove $e$, then a component of $T$
+falls into two parts. Let $U$ be the diagonal matrix with the entry $-1$ for the vertices of one of these parts and
+$1$ for all other vertices. Then $UT_wU$ differs from $T_w$ only in the sign of $w_e$. So $\norm{T_w}$ is an even
+function of every single $w_e$. An even convex function of one variable does not decrease on $[0,\infty)$. Removing an
+edge means that its weight becomes $0$.
+\end{proof}
+
+How the energy of a graph changes if edges are deleted was studied by Day and So \cite{DaySo}, with an inequality for
+singular values.
+
+\subsection{The path}
+
+Let $W_n$ be the adjacency matrix of $P_n$. Its eigenvalues are $2\cos\frac{i\pi}{n+1}$ for $1\le i\le n$, so
+$\norm{W_n}=2\sigma_n$ with
+\[
+  \sigma_n=\sum_{i=1}^n\Bigl|\cos\frac{i\pi}{n+1}\Bigr| .
+\]
+Let $t=\frac{\pi}{2(n+1)}$. The well known sum $1+2\sum_{i=1}^m\cos(2it)=\frac{\sin((2m+1)t)}{\sin t}$ with $m=\lfloor
+n/2\rfloor$ gives $\sigma_n=\frac1{\sin t}-1$ for even $n$ and $\sigma_n=\cot t-1$ for odd $n$. For $0<t\le1$ we have
+$\cot t\ge\frac1t-\frac t2$, because $\cos t\ge1-\frac{t^2}2$ and $\sin t\le t$, and we have $\frac1{\sin
+t}\le\frac1t+\frac t5$, because $\sin t\ge t(1-\frac{t^2}6)$ and $(1+\frac{t^2}5)(1-\frac{t^2}6)\ge1$. Hence
+\begin{equation}\label{eq:cn}
+  \frac{2(n+1)}\pi-1-\frac\pi{4(n+1)}\le \sigma_n\le\frac{2(n+1)}\pi-1+\frac\pi{10(n+1)} .
+\end{equation}
+For $n\ge3$ the matrix $S(P_n)$ is $\frac23W_n+\frac13W_n'$, where $W_n'$ arises from $W_n$ if the two edges at the
+ends are removed. Then $\norm{W_n'}=2\sigma_{n-2}$, and the triangle inequality gives
+\begin{equation}\label{eq:pathup}
+  E(P_n)\le\frac43\sigma_n+\frac23\sigma_{n-2} .
+\end{equation}
+On the other hand $E(P_n)\ge2\sigma_{n-2}$ by Lemma~\ref{lem:convex}. With \eqref{eq:cn} it follows that
+$E(P_n)/n\to4/\pi$.
+
+\subsection{The spine and its legs}
+
+Let $B_k$ be the matrix with $3k$ rows that we get from $S(A_n)$ if we keep only the spine and one leg with two
+vertices at every vertex of the spine.
+
+\begin{lemma}\label{lem:spine}
+We have $\norm{B_k}\ge\frac{121}{40}k-\frac38+\frac{27}{20}\sigma_k$ for all $k\ge1$.
+\end{lemma}
+
+\begin{proof}
+For real $c$ let
+\[
+  M(c)=\begin{pmatrix}3c&\frac65&0\\[2pt]\frac65&0&\frac23\\[2pt]0&\frac23&0\end{pmatrix},\qquad
+  q(c)=\frac{53-33c+15c^2}{40}.
+\]
+The matrix $B_k$ consists of $3\times3$ blocks, one row of blocks for every vertex of the spine. The blocks on the
+diagonal are $M(0)$. The blocks next to the diagonal have the entry $\frac32$ in the upper left corner and $0$
+elsewhere. If we diagonalize the adjacency matrix $W_k$ of the spine by an orthogonal matrix and do the same with the
+blocks, then $B_k$ becomes a matrix with the diagonal blocks $M(c_i)$, where $c_i=\cos\frac{i\pi}{k+1}$ and $1\le i\le
+k$, and zeros elsewhere. So $\norm{B_k}=\sum_i\norm{M(c_i)}$. If we change the signs of the second row and the second
+column of $M(-c)$, we get $-M(c)$. So $\norm{M(-c)}=\norm{M(c)}$.
+
+Let $0\le c\le1$. We claim that $M(c)$ has an eigenvalue that is at most $-q(c)$. Since the sum of the eigenvalues of
+$M(c)$ is $3c$, it follows that $\norm{M(c)}\ge3c+2q(c)$. We have $\sum_ic_i^2=\frac{k-1}2$, because the trace of
+$W_k^2$ is $2(k-1)$. Hence
+\[
+  \norm{B_k}\ge\sum_{i=1}^k\Bigl(\frac{53}{20}+\frac{27}{20}|c_i|+\frac34c_i^2\Bigr)
+  =\frac{53}{20}k+\frac{27}{20}\sigma_k+\frac38(k-1),
+\]
+and this is the lemma. It remains to prove the claim. The characteristic polynomial of $M(c)$ is
+\[
+  \det(zI-M(c))=z^3-3cz^2-\frac{424}{225}z+\frac43c .
+\]
+It tends to $-\infty$ for $z\to-\infty$, so it is enough to show that it is positive for $z=-q(c)$. Its value there,
+multiplied by $576000$, is
+\[
+  R(c)=98315-658389c+1488876c^2-1153197c^3+306180c^4-42525c^5-30375c^6 .
+\]
+On $[0,1]$ we have $c^5\le c^4$ and $c^6\le c^4$, and therefore
+\begin{align*}
+  R(c)&\ge98315-658389c+1488876c^2-1153197c^3+233280c^4\\
+  &=\Bigl(c-\frac7{20}\Bigr)^2Q(c)+4312.35875+31.8225\,c
+\end{align*}
+with $Q(c)=767368.5-989901c+233280c^2$. The polynomial $Q$ decreases on $[0,1]$, and $Q(1)=10747.5$ is positive. So
+$R(c)>0$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:isi}}
+
+\emph{The case $n\ge97$.} Then $k\ge31$. We remove from $A_n$ the edge between $u_1$ and the leg with $2+r$ vertices,
+and the edge between $u_k$ and one of its legs with two vertices. What is left are the graph of $B_k$ and two paths.
+The first path has two vertices and the entry $\frac23$, so its norm is $\frac43$. The second one has the entries
+$\frac23$, or $1,\frac23$, or $1,1,\frac23$, for $r=0,1,2$. Its norm is
+\[
+  \tau_0=\frac43,\qquad\tau_1=\frac{2\sqrt{13}}3,\qquad\tau_2=\frac{2\sqrt{34}}3 .
+\]
+For $r=2$ this holds because the squares $y$ and $y'$ of the two positive eigenvalues satisfy $y+y'=\frac{22}9$ and
+$yy'=\frac49$, so that $(\sqrt y+\sqrt{y'})^2=\frac{34}9$. Lemmas~\ref{lem:convex} and~\ref{lem:spine} give
+\begin{equation}\label{eq:Alow}
+  E(A_n)\ge\frac{121}{40}k-\frac38+\frac{27}{20}\sigma_k+\frac43+\tau_r .
+\end{equation}
+We insert the lower bound for $\sigma_k$ from \eqref{eq:cn}, and we insert the upper bounds for $\sigma_n$ and
+$\sigma_{n-2}$ in \eqref{eq:pathup}. With $n=3k+4+r$ we get
+\begin{equation}\label{eq:diff}
+  E(A_n)-E(P_n)\ge\Bigl(\frac{121}{40}-\frac{93}{10\pi}\Bigr)k+\frac{193}{120}-\frac{439+120r}{30\pi}+\tau_r-\varepsilon
+\end{equation}
+with
+\[
+  \varepsilon=\frac{27\pi}{80(k+1)}+\frac\pi{15}\Bigl(\frac2{n+1}+\frac1{n-1}\Bigr)<0.04 .
+\]
+The number in front of $k$ is larger than $0.0647$, so the first term is larger than $2$. The terms between it and
+$\varepsilon$ have the sum $-1.716\dots$, $-1.919\dots$ and $-1.708\dots$ for $r=0,1,2$. So the difference is
+positive. If we divide \eqref{eq:Alow} by $n$, we see that the lower limit of $E(A_n)/n$ is at least
+$\frac13\bigl(\frac{121}{40}+\frac{27}{10\pi}\bigr)=1.29481\dots$
+
+\medskip
+\emph{The case $n\le96$.} For $n\le3$ there is only one tree. For $n=7$ we have seen that $E(A_7)>E(P_7)$. The rest is
+a finite computation with the program \file{isi\_energy.py}. It considers all trees with $4$ to $8$ vertices, which
+are $2,3,6,11$ and $23$ trees, and the trees $P_n$ and $A_n$ for $9\le n\le96$. For a rational number $z$, the number
+of eigenvalues of $S(T)$ above $z$ is found by eliminating the vertices of $zI-S(T)$ from the leaves to a root. By
+Sylvester's law of inertia it is the number of negative pivots, if no pivot is $0$. This is done in whole numbers, so
+there is no rounding. In this way every positive eigenvalue is enclosed in an interval of length $2\cdot10^{-7}$, and
+the energy is enclosed between two rational numbers, because the spectrum of a tree is symmetric. Floating point
+numbers are used only to guess the intervals. The result is that the path is the only tree with the largest energy for
+$n=4,5,6,8$, and that $E(A_n)-E(P_n)>0.007$ for $9\le n\le96$. The smallest difference occurs for $n=9$.
+Table~\ref{tab:isi} shows some values. This completes the proof.\qed
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+$n$ & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 20 & 100\\
+\midrule
+$E(P_n)$ & 7.0211 & 8.4109 & 9.5780 & 10.9529 & 12.1325 & 13.4959 & 14.6853 & 23.6730 & 125.5170\\
+$E(A_n)$ & 7.0322 & 8.4005 & 9.5852 & 11.0410 & 12.2073 & 13.5819 & 14.8620 & 24.0023 & 128.1332\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Energies of the path and of the tree $A_n$, rounded.}\label{tab:isi}
+\end{table}
+
+\subsection{Remarks}
+
+The proof of Lemma~\ref{lem:spine} loses little. Numerically $E(A_n)/n$ tends to $1.3013\dots$, which is the mean of
+$\frac13\norm{M(\cos\theta)}$ over all angles $\theta$. In floating point computations with all trees with at most
+$16$ vertices, $A_n$ had the largest energy for $n=7$ and for $9\le n\le16$ except $n=15$. We do not claim that it is
+the best tree in general.
+
+Let $\eta(n)$ be the largest ISI energy of a tree with $n$ vertices. If we join two trees by an edge, then two degrees
+grow. The number $d_ud_v/(d_u+d_v)$ increases with $d_u$, so no entry of the matrix becomes smaller, and
+Lemma~\ref{lem:convex} gives $\eta(m+n)\ge\eta(m)+\eta(n)$. Moreover, $E(T)\le4(n-1)$ for every tree $T$ with $n$
+vertices. To see this, choose a root. The entry of the edge from $v$ to its parent is less than $d_v$, a single edge
+with the entry $w$ has the norm $2w$, and the degrees have the sum $2(n-1)$. So $\eta(n)/n$ converges by the lemma of
+Fekete. We do not know the limit.
+
+\section{Sums of a decreasing function of the distance}\label{sec:dist}
+
+\subsection{The question}
+
+Let $G$ be a connected graph with $n$ vertices. The transmission of a vertex $u$ is the sum of its distances to all
+vertices. Antunovi\'c, Kokan, Vojkovi\'c and Vuki\v{c}evi\'c \cite{AKVV} consider the weighted form
+\[
+  t_\lambda(u)=\sum_{v\ne u}d(u,v)\,\lambda^{d(u,v)}\qquad(0<\lambda<1)
+\]
+and the largest value $Mt_\lambda(G)=\max_ut_\lambda(u)$. All vertices of the cycle $C_n$ have the same value, namely
+\[
+  \mathrm{cyc}_\lambda(n)=\sum_{j=1}^{n-1}\lceil j/2\rceil\,\lambda^{\lceil j/2\rceil}.
+\]
+
+\begin{conjecture}[{\cite[Conjecture 5]{AKVV}}]\label{conj:dist}
+For each graph $G$ with $n\ge3$ vertices and for $\lambda\in(0,\frac12)$ it holds that $\mathrm{cyc}_\lambda(n)\le
+Mt_\lambda(G)$. The equality holds for a cycle.
+\end{conjecture}
+
+The authors proved this for $2$-connected graphs \cite[Remark 3]{AKVV}. In Table 1 of the published version the lower
+bound for $Mt_\lambda$ is still called an open problem.
+
+A remark on the formula is necessary. In \cite{AKVV} the left side is written in closed form. For odd $n$ this form is
+equal to $\mathrm{cyc}_\lambda(n)$. For even $n$ it is too large. For example, for $n=4$ and $\lambda=\frac14$ it
+gives $\frac79$, whereas $Mt_\lambda(C_4)=\frac58$ and $Mt_\lambda(K_4)=\frac34$. The sums in the proof \cite[Lemma
+6]{AKVV} are right, and the last sentence of the conjecture shows what is meant. The correct closed form for even $n$
+is
+\[
+  \mathrm{cyc}_\lambda(n)=\frac n2\lambda^{n/2}+\frac{2\lambda-n\lambda^{n/2}+(n-2)\lambda^{n/2+1}}{(1-\lambda)^2} .
+\]
+
+\subsection{The answer}
+
+\begin{theorem}\label{thm:dist}
+Let $n\ge3$, let $f:\{1,\dots,n-1\}\to\mathbb R$ be a nonincreasing function, and let $G$ be a connected graph with
+$n$ vertices. For a vertex $u$ let $F(u)=\sum_{v\ne u}f(d(u,v))$, and let $\mathrm{cyc}_f(n)=\sum_{j=1}^{n-1}f(\lceil
+j/2\rceil)$, which is the value of $F$ for every vertex of $C_n$.
+
+\textup{(a)} Every vertex $u$ of least eccentricity satisfies $F(u)\ge\mathrm{cyc}_f(n)$.
+
+\textup{(b)} If $f$ is strictly decreasing, then $\max_uF(u)=\mathrm{cyc}_f(n)$ if and only if $G$ is $P_n$ or $C_n$.
+\end{theorem}
+
+The eccentricity of $u$ is the largest distance from $u$ to a vertex. For $f(i)=i\lambda^i$ with $0<\lambda<\frac12$
+we have $f(i+1)/f(i)=\lambda(i+1)/i\le2\lambda<1$. So Conjecture~\ref{conj:dist} is true, and equality holds only for
+paths and cycles. For $\lambda=\frac12$ part (a) is still true. For $\lambda>\frac12$ the inequality fails for the
+complete graphs $K_4$ and $K_5$, since $3\lambda<2\lambda+2\lambda^2$ and $4\lambda<2\lambda+4\lambda^2$. For
+$f(i)=-i$ the theorem says that the smallest transmission in a connected graph with $n$ vertices is at most that of
+the cycle, with equality only for $P_n$ and $C_n$. Zelinka \cite[Theorem 4]{Ze} proved the inequality for trees in 1968, and for
+other connected graphs it follows if one takes a spanning tree. With the case of equality it is a theorem of Aouchiche and Hansen
+\cite{AHprox}. Theorem~\ref{thm:dist} also
+applies to $f(i)=1/i$ and to $f(i)=2^{-i}$.
+
+\subsection{The proof}
+
+For $j\ge1$ let $N_j(u)$ be the number of vertices $v\ne u$ with $d(u,v)\le j$, and let $L_j(u)$ be the set of
+vertices at distance $j$ from $u$. Let $m_j=\min(2j,n-1)$, which is the value of $N_j$ for every vertex of $C_n$.
+Summation by parts gives
+\begin{equation}\label{eq:abel}
+  F(u)=(n-1)f(n-1)+\sum_{j=1}^{n-2}\bigl(f(j)-f(j+1)\bigr)N_j(u).
+\end{equation}
+All coefficients $f(j)-f(j+1)$ are nonnegative. We call a vertex $v$ \emph{good} if $N_j(v)\ge m_j$ for all $j$. So
+$F(v)\ge\mathrm{cyc}_f(n)$ for every good vertex. We call a good vertex $v$ \emph{very good} if $N_j(v)>m_j$ for some
+$j$. Then $j\le n-2$, and if $f$ is strictly decreasing, then $F(v)>\mathrm{cyc}_f(n)$.
+
+\begin{proof}[Proof of \textup{(a)}]
+Let $r$ be the eccentricity of $u$. We claim that $|L_i(u)|\ge2$ for $1\le i<r$. Suppose that $w$ is the only vertex
+in $L_i(u)$, where $1\le i<r$, and let $u'$ be the neighbor of $u$ on a shortest path from $u$ to $w$. We show that
+$u'$ has at most the distance $r-1$ to every vertex $v$. This is impossible, because $r$ is the least eccentricity. We
+have $d(u',w)=i-1$. If $d(u,v)>i$, then a shortest path from $u$ to $v$ passes through $L_i(u)$ and so through $w$.
+Hence $d(u',v)\le(i-1)+(d(u,v)-i)\le r-1$. If $d(u,v)<i$, then $d(u',v)\le1+(i-1)\le r-1$. This proves the claim. So
+$N_j(u)\ge2j$ for $j<r$, and $N_j(u)=n-1$ for $j\ge r$. Hence $u$ is good.
+\end{proof}
+
+\begin{proof}[Proof of \textup{(b)}]
+In a path and in a cycle there are at most two vertices at distance $j$ from a given vertex, so $N_j(v)\le m_j$ and
+$F(v)\le\mathrm{cyc}_f(n)$ for all $v$. With (a) it follows that $\max_uF(u)=\mathrm{cyc}_f(n)$.
+
+Now let $f$ be strictly decreasing and $\max_uF(u)=\mathrm{cyc}_f(n)$. Then no vertex is very good. If $n=3$, then $G$
+is $P_3$ or $C_3$. Let $n\ge4$, and let $u$ be a vertex of least eccentricity $r$. By (a) it is good, and it is not
+very good. So $N_j(u)=m_j$ for all $j$. We write $L_j$ for $L_j(u)$. It follows that $|L_j|=2$ for $1\le j\le m$,
+where $m=\lfloor\frac{n-1}2\rfloor$. If $n$ is odd, then these are all levels and $r=m$. If $n$ is even, then there is
+one more level, with one vertex, and $r=m+1$.
+
+Let $L_1=\{a,b\}$. Let $A$ be the set of all vertices $v\ne u$ with $d(u,v)=1+d(a,v)$, that is, with a shortest path
+from $u$ to $v$ through $a$, and define $B$ in the same way with $b$. Every vertex except $u$ is in $A$ or in $B$, and
+$a\notin B$, $b\notin A$.
+
+\medskip
+\emph{Case 1: some level with two vertices is contained in $A$ or in $B$.} Let $L_j$ be the first such level, and let
+$L_j\subseteq A$, say. Then $j\ge2$. A vertex in a later level has a shortest path from $u$ through a vertex of $L_j$,
+so it is in $A$, too. For $1\le i<j$ the level $L_i$ is not contained in $A$, but it contains a vertex of $A$, on a
+shortest path from $u$ through $a$ to a vertex of $L_j$. So $|L_i\cap A|=1$.
+
+We look at the vertex $a$. A vertex $v\in A$ has the distance $d(u,v)-1$ from $a$, the vertex $u$ has the distance
+$1$, and all other vertices $v$ have at most the distance $d(u,v)+1$. If we count $u$ instead of $a$, we get
+\[
+  N_i(a)\ge\sum_{l=1}^{i-1}|L_l|+|L_i\cap A|+|L_{i+1}\cap A|\qquad(i\ge1).
+\]
+For $i\le j-2$ the right side is $2(i-1)+1+1=2i$. For $i=j-1$ it is $2(j-2)+1+2=2i+1$. For $i\ge j$ it is
+$N_{i+1}(u)=m_{i+1}\ge m_i$. So $a$ is good, and since $m_{j-1}=2(j-1)$, it is very good. This is a contradiction.
+
+\medskip
+\emph{Case 2: no level with two vertices is contained in $A$ or in $B$.} Then we can write $L_i=\{a_i,b_i\}$ for $1\le
+i\le m$, where $a_i\in A\setminus B$ and $b_i\in B\setminus A$. For $i<m$ the vertex $a_{i+1}$ has a neighbor in
+$L_i$. It cannot be $b_i$, because then $a_{i+1}$ would be in $B$. So $a_{i+1}$ is adjacent to $a_i$ and not to $b_i$,
+and in the same way $b_{i+1}$ is adjacent to $b_i$ and not to $a_i$. Thus $u$ and the levels with two vertices form a
+path
+\[
+  a_m\cdots a_2a_1\,u\,b_1b_2\cdots b_m ,
+\]
+and all other edges between these vertices are of the form $a_ib_i$. We call them rungs. If $n$ is even, then there is
+one more vertex $z$. It is adjacent to one or both of $a_m$ and $b_m$, and to no other vertex.
+
+If there is no rung, then $G$ is $P_n$ or $C_n$. If $n$ is odd and $a_mb_m$ is the only rung, then $G=C_n$. In all
+other cases there is a rung $a_ib_i$ with $i<r$. We show that this is impossible. If $n$ is even, then by symmetry we
+may assume that $z$ is adjacent to $a_m$. We look at the vertex $a_i$. It lies on a cycle with the $2i+1$ vertices
+$a_i,\dots,a_1,u,b_1,\dots,b_i$. The vertices $a_{i+1},\dots,a_m$, followed by $z$ if $n$ is even, are $p=r-i\ge1$
+vertices at distances at most $1,2,\dots,p$ from $a_i$. The vertices $b_{i+1},\dots,b_m$ are $q=m-i$ vertices at
+distances at most $2,3,\dots,q+1$ from $a_i$. Here $q$ is $p$ or $p-1$, and $2i+p+q=n-1$. So
+\[
+  N_j(a_i)\ge\min(2j,2i)+\min(j,p)+\min(j-1,q)\qquad(j\ge1).
+\]
+For $j=1$ the right side is $3$, and $m_1=2$. For $2\le j\le i$ it is at least $2j$. For $i<j\le p$ it is
+$2i+j+(j-1)\ge2j+1$. For $j>i$ and $j>p$ it is $2i+p+q=n-1$. So $a_i$ is very good, a contradiction.
+\end{proof}
+
+\section{Gain graphs with the spectral radius of their underlying graph}\label{sec:gain}
+
+\subsection{The question}
+
+A \emph{gain graph} $\Phi=(G,\varphi)$ is a graph $G$ together with a complex number $\varphi(uv)$ of absolute value
+$1$ for every edge $uv$ with a direction from $u$ to $v$, such that $\varphi(vu)=\varphi(uv)^{-1}$. If all gains are
+$1$ or $-1$, then $\Phi$ is a signed graph. The gain of a cycle with a direction is the product of the gains of its
+edges. The gain graph is \emph{balanced} if every cycle has the gain $1$. Let $G$ have no isolated vertices, let $D$
+be the diagonal matrix of the degrees, and let $A(\Phi)$ be the Hermitian matrix with the entry $\varphi(uv)$ in row
+$u$ and column $v$ for every edge and $0$ elsewhere. The normalized Laplacian of $\Phi$ is
+\[
+  \LL(\Phi)=I-\NA(\Phi),\qquad\NA(\Phi)=D^{-1/2}A(\Phi)D^{-1/2}.
+\]
+We write $\LL(G)$ and $\NA(G)$ if all gains are $1$, and $\rho$ for the spectral radius. Kannan, Kumar and Pragada
+introduced $\LL(\Phi)$ in \cite{KKP}. (Their formula (3.1) for the single entries, as it is printed, has
+$-1/\sqrt{d_ud_v}$ for all edges of $G$ and so loses the gains. The proofs of their Theorems 4.1 and 4.3 use the
+matrix above.) We use the numbers of the published version. In the arXiv version the following conjecture is
+Conjecture 1.
+
+\begin{conjecture}[{\cite[Conjecture 4.7]{KKP}}]\label{conj:gain}
+Let $\Phi=(G,\varphi)$ be a connected gain graph. Then $\rho(\LL(\Phi))=\rho(\LL(G))$ implies that $\Phi$ is balanced.
+\end{conjecture}
+
+The converse is true, because a balanced gain graph has the same spectrum as $G$. The authors proved the conjecture
+for bipartite graphs $G$ \cite[Theorem 4.8]{KKP}.
+
+\subsection{The answer}
+
+Let $K_4^-$ be the complete graph with the vertices $1,2,3,4$ without the edge between $3$ and $4$. For a gain graph
+on $K_4^-$ let $e^{is}$ be the gain of the triangle $1\to3\to2\to1$ and $e^{it}$ the gain of the triangle
+$2\to4\to1\to2$. The common edge has opposite directions in these triangles, so $e^{i(s+t)}$ is the gain of the cycle
+$1\to3\to2\to4\to1$. All pairs $(s,t)$ occur. The gain graph is balanced if and only if $e^{is}=e^{it}=1$. Let
+\[
+  \kappa(s,t)=4(\cos s+\cos t)-3\cos(s+t)-5 .
+\]
+
+\begin{theorem}\label{thm:gain}
+\textup{(a)} We have $\rho(\LL(K_4^-))=\frac53$. For a gain graph $\Phi$ on $K_4^-$ the number $\rho(\LL(\Phi))$ is
+smaller than $\frac53$ if $\kappa(s,t)>0$, equal to $\frac53$ if $\kappa(s,t)=0$, and larger than $\frac53$ if
+$\kappa(s,t)<0$.
+
+\textup{(b)} Conjecture~\ref{conj:gain} is true if $G$ is a complete graph, and it is true if $G$ has at most one
+cycle. So the counterexamples with at most four vertices are the unbalanced gain graphs on $K_4^-$ with
+$\kappa(s,t)=0$.
+
+\textup{(c)} No signed graph with at most four vertices is a counterexample, but there is one with five vertices.
+\end{theorem}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\begin{scope}
+\draw (0,1.1) -- (0,-1.1) -- (-1.5,0);
+\draw (0,1.1) -- (1.5,0);
+\draw[->] (0,1.1) -- (-0.9,0.44);
+\draw (-0.9,0.44) -- (-1.5,0);
+\draw[->] (0,-1.1) -- (0.9,-0.44);
+\draw (0.9,-0.44) -- (1.5,0);
+\fill (0,1.1) circle (2pt) (0,-1.1) circle (2pt) (-1.5,0) circle (2pt) (1.5,0) circle (2pt);
+\node[above] at (0,1.1) {$1$};
+\node[below] at (0,-1.1) {$2$};
+\node[left] at (-1.5,0) {$3$};
+\node[right] at (1.5,0) {$4$};
+\node at (-1.05,0.85) {$e^{is}$};
+\node at (1.05,-0.85) {$e^{it}$};
+\end{scope}
+\begin{scope}[xshift=5.2cm]
+\draw[fill=black!12] (0,0) -- (0.6,0.11) -- (1.28,0.26) -- (1.63,0.38) -- (1.81,0.48) -- (1.91,0.58) -- (1.96,0.66) --
+(1.99,0.74) -- (2,0.82)
+ -- (1.98,0.95) -- (1.93,1.08) -- (1.87,1.2) -- (1.79,1.31) -- (1.71,1.42) -- (1.61,1.52) -- (1.52,1.61) --
+(1.42,1.71) -- (1.31,1.79)
+ -- (1.2,1.87) -- (1.08,1.93) -- (0.95,1.98) -- (0.82,2) -- (0.74,1.99) -- (0.66,1.96) -- (0.58,1.91) -- (0.48,1.81)
+-- (0.38,1.63)
+ -- (0.26,1.28) -- (0.11,0.6) -- cycle;
+\draw[fill=black!12] (0,0) -- (-0.6,-0.11) -- (-1.28,-0.26) -- (-1.63,-0.38) -- (-1.81,-0.48) -- (-1.91,-0.58) --
+(-1.96,-0.66) -- (-1.99,-0.74)
+ -- (-2,-0.82) -- (-1.98,-0.95) -- (-1.93,-1.08) -- (-1.87,-1.2) -- (-1.79,-1.31) -- (-1.71,-1.42) -- (-1.61,-1.52) --
+(-1.52,-1.61)
+ -- (-1.42,-1.71) -- (-1.31,-1.79) -- (-1.2,-1.87) -- (-1.08,-1.93) -- (-0.95,-1.98) -- (-0.82,-2) -- (-0.74,-1.99) --
+(-0.66,-1.96)
+ -- (-0.58,-1.91) -- (-0.48,-1.81) -- (-0.38,-1.63) -- (-0.26,-1.28) -- (-0.11,-0.6) -- cycle;
+\draw[->] (-2.2,0) -- (2.3,0);
+\draw[->] (0,-2.2) -- (0,2.3);
+\draw (1,0.06) -- (1,-0.06) (2,0.06) -- (2,-0.06) (-1,0.06) -- (-1,-0.06) (-2,0.06) -- (-2,-0.06);
+\draw (0.06,1) -- (-0.06,1) (0.06,2) -- (-0.06,2) (0.06,-1) -- (-0.06,-1) (0.06,-2) -- (-0.06,-2);
+\node[below] at (2,-0.05) {$\frac\pi2$};
+\node[left] at (-0.05,2) {$\frac\pi2$};
+\node[right] at (2.3,0) {$s$};
+\node[above] at (0,2.3) {$t$};
+\end{scope}
+\begin{scope}[xshift=9.6cm]
+\draw (-1.2,0) -- (0,0) -- (1.1,1) -- (1.1,-1) -- (0,0);
+\draw (1.1,1) -- (2.3,0);
+\draw[dashed] (1.1,-1) -- (2.3,0);
+\fill (-1.2,0) circle (2pt) (0,0) circle (2pt) (1.1,1) circle (2pt) (1.1,-1) circle (2pt) (2.3,0) circle (2pt);
+\node[above] at (0,0.05) {$1$};
+\node[above] at (1.1,1) {$2$};
+\node[below] at (1.1,-1) {$3$};
+\node[right] at (2.3,0) {$4$};
+\node[above] at (-1.2,0.05) {$5$};
+\end{scope}
+\end{tikzpicture}
+\caption{Left: gain graphs on $K_4^-$, where edges without a label have the gain $1$. Middle: the spectral radius is
+smaller than $\frac53$ for $(s,t)$ inside the two loops and equal to $\frac53$ on their boundary. Right: a signed
+graph with five vertices, the dashed edge has the gain $-1$.}\label{fig:gain}
+\end{figure}
+
+For example, $\kappa(s,t)=0$ if $\varphi(13)=i$, $\varphi(24)=\frac{4+3i}5$ and all other edges have the gain $1$.
+Then $\cos s=0$, $\cos t=\frac45$ and $\cos(s+t)=-\frac35$. Another example is $\cos s=\cos t=\frac13$. Up to terms of
+order four, $\kappa(s,t)$ is $3st-\frac12(s^2+t^2)$ near $(0,0)$. So two branches of the curve $\kappa=0$ pass through
+$(0,0)$, and there are counterexamples with gains arbitrarily close to $1$.
+
+\subsection{The proof}
+
+The matrix $\NA(\Phi)$ is similar to $D^{-1}A(\Phi)$. The absolute values of the entries in a row of $D^{-1}A(\Phi)$
+have the sum $1$, so all eigenvalues $z$ of $\NA(\Phi)$ satisfy $-1\le z\le1$. Therefore
+$\rho(\LL(\Phi))=1-z_{\min}(\Phi)$, where $z_{\min}(\Phi)$ is the smallest eigenvalue of $\NA(\Phi)$. Let
+$\chi_\Phi(z)=\det(zI-\NA(\Phi))$. If we expand the determinant and collect the permutations that belong to the same
+subgraph, we get
+\begin{equation}\label{eq:sachs}
+  \chi_\Phi(z)=\sum_H(-1)^{c(H)}z^{n-|H|}\prod_{v\in H}\frac1{d_v}\prod_C2\operatorname{Re}\varphi(C) .
+\end{equation}
+Here $H$ runs over all subgraphs of $G$, the empty one included, whose components are cycles or consist of two
+vertices and an edge, $c(H)$ is the number of components, and $C$ runs over the cycles among the components of $H$.
+
+\begin{proof}[Proof of \textup{(a)}]
+In $K_4^-$ the degrees are $3,3,2,2$. By \eqref{eq:sachs},
+\[
+  \chi_\Phi(z)=z^4-\frac79z^2-\frac{\cos s+\cos t}9\,z+\frac{1-\cos(s+t)}{18}.
+\]
+For $s=t=0$ this is $z(z-1)(z+\frac13)(z+\frac23)$, so $\rho(\LL(K_4^-))=\frac53$. In general
+$\chi_\Phi(-\frac23)=\frac1{54}\kappa(s,t)$. If $\kappa(s,t)<0$, then $\chi_\Phi$ has a zero below $-\frac23$. Now let
+$\kappa(s,t)\ge0$. Then $4(\cos s+\cos t)\ge5+3\cos(s+t)\ge2$, and hence
+$\chi_\Phi'(-\frac23)=-\frac1{27}\bigl(4+3(\cos s+\cos t)\bigr)<0$. For $z\le-\frac23$ we have
+$\chi_\Phi''(z)=12z^2-\frac{14}9>0$. So $\chi_\Phi$ is strictly decreasing for $z\le-\frac23$. It has no zero below
+$-\frac23$, and $-\frac23$ is a zero if and only if $\kappa(s,t)=0$.
+\end{proof}
+
+\begin{proof}[Proof of \textup{(b)}]
+A gain graph without cycles is balanced. Let $G$ have exactly one cycle $C$. If the length of $C$ is even, then $G$ is
+bipartite, and the conjecture is true by \cite[Theorem 4.8]{KKP}. Let the length be odd and $\varphi(C)=e^{is}\ne1$.
+By \eqref{eq:sachs},
+\[
+  \chi_\Phi(z)-\chi_G(z)=2(1-\cos s)\,\omega(z)\prod_{v\in C}\frac1{d_v},
+\]
+where $\omega$ is the characteristic polynomial of the matrix $\NA'$ that arises from $\NA(G)$ if the rows and columns
+of the vertices of $C$ are deleted. Let $g=z_{\min}(G)$. The eigenvalues of $\NA'$ are at least $g$. We show that $g$
+is not one of them. Otherwise some component $T$ of $G-C$ has an eigenvector for $g$. Since $T$ is a tree, its
+spectrum is symmetric, $-g$ is the largest eigenvalue for $T$, and by the theorem of Perron and Frobenius the
+eigenvector has no zero entry. We extend it by zeros. Its Rayleigh quotient for $\NA(G)$ is $g$, the smallest possible
+value, so it is an eigenvector of $\NA(G)$. But exactly one edge joins $T$ to $C$, and the equation for its end in $C$
+says that the entry at its other end is $0$. This is a contradiction. So $\omega(g)$ is not $0$ and has the sign
+$(-1)^{n-|C|}=-(-1)^n$, and $\chi_\Phi(g)$ has the same sign. For $z\to-\infty$ the sign of $\chi_\Phi(z)$ is
+$(-1)^n$. So $\chi_\Phi$ has a zero below $g$, and $\rho(\LL(\Phi))>\rho(\LL(G))$.
+
+Let $G=K_n$. Then $\NA(\Phi)=\frac1{n-1}A(\Phi)$ and $\rho(\LL(K_n))=\frac n{n-1}$. Suppose that
+$\rho(\LL(\Phi))\le\frac n{n-1}$. Then all eigenvalues of $A(\Phi)$ are at least $-1$, and we write them as
+$\mu_1-1,\dots,\mu_n-1$ with $\mu_l\ge0$. The trace of $A(\Phi)$ is $0$, and the trace of $A(\Phi)^2$ is $n(n-1)$. So
+$\sum_l\mu_l=n$ and $\sum_l\mu_l^2=n(n-1)+n=n^2=\bigl(\sum_l\mu_l\bigr)^2$. Hence only one of the numbers $\mu_l$ is
+not $0$, and it is $n$. Then $0$ is an eigenvalue of $\LL(\Phi)$, and $\Phi$ is balanced by \cite[Theorem 4.3]{KKP}.
+
+A connected graph with at least one edge and at most four vertices is a tree, has exactly one cycle, is $K_4$, or is
+$K_4^-$. This proves the last sentence of (b).
+\end{proof}
+
+\begin{proof}[Proof of \textup{(c)}]
+For signed graphs $e^{is}$ and $e^{it}$ are $1$ or $-1$. Since $\kappa(0,\pi)=\kappa(\pi,0)=-2$ and
+$\kappa(\pi,\pi)=-16$, there is no signed counterexample on $K_4^-$, and by (b) there is none with at most four
+vertices.
+
+Let $G$ have the vertices $1,\dots,5$ and the edges $12,13,23,24,34,15$, see Figure~\ref{fig:gain}. Let the edge $34$
+have the gain $-1$ and all others the gain $1$. The triangle $234$ has the gain $-1$, so $\Phi$ is not balanced. The
+degrees are $3,3,3,2,1$, and \eqref{eq:sachs} gives
+\begin{align*}
+  27\chi_G(z)&=27z^5-27z^3-5z^2+4z+1=(3z^2+z-1)(z-1)(3z+1)^2,\\
+  27\chi_\Phi(z)&=27z^5-27z^3+z^2+6z-1=(3z^2+z-1)(9z^3-3z^2-5z+1).
+\end{align*}
+Let $g=-\frac16(1+\sqrt{13})=-0.767\dots$ be the smaller zero of $3z^2+z-1$. It is the smallest zero of $\chi_G$. Let
+$h(z)=9z^3-3z^2-5z+1$. Then $h(z)=(3z^2+z-1)(3z-2)-1$, so $h(g)=-1$. Moreover, $h'(z)=27z^2-6z-5>0$ for $z\le g$. So
+$h$ has no zero $z\le g$, and $g$ is also the smallest zero of $\chi_\Phi$. Hence
+$\rho(\LL(\Phi))=\rho(\LL(G))=1-g=\frac16(7+\sqrt{13})$.
+\end{proof}
+
+\section{Programs}\label{sec:programs}
+
+The programs are ancillary files. They are written in Python and need no other packages. There is one program for each
+of the Sections~\ref{sec:mad} to~\ref{sec:gain}, and \file{verify.py} runs all four. They use only whole numbers and
+fractions, except for the guesses mentioned in Section~\ref{sec:isi}.
+
+\begin{itemize}
+\item \file{mad\_product.py}: Theorem~\ref{thm:mad} for all graphs with $3$ to $6$ vertices from the definition, the
+same maxima over all sizes $a,b$ and numbers of edges that the proof allows for $n\le60$, the inequalities of the
+proof for $n\le400$, and Proposition~\ref{prop:x} for $n\le60000$.
+\item \file{isi\_energy.py}: the computation for $n\le96$ in the proof of Theorem~\ref{thm:isi}, the polynomials in
+Lemma~\ref{lem:spine}, and the estimate \eqref{eq:diff} for $k\ge31$.
+\item \file{distance\_sums.py}: for all connected graphs with $3$ to $6$ vertices, and for $10000$ random ones with
+$7$ to $40$ vertices, that vertices of least eccentricity are good and that only paths and cycles have no very good
+vertex.
+\item \file{gain\_graphs.py}: Theorem~\ref{thm:gain} with Sturm sequences for $676$ pairs of gains on $K_4^-$, for all
+signed graphs with at most four vertices, and for examples of complete graphs and graphs with one cycle.
+\end{itemize}
+
+The program \file{second\_check.py} shares no code with these four and uses other methods. Among other things, it
+computes the energies in Theorem~\ref{thm:isi} from the characteristic polynomials, whose roots it encloses with the
+rule of Descartes in whole numbers, and it tests Theorems~\ref{thm:mad} and~\ref{thm:dist} for all graphs with seven
+vertices.
+
+\section{Open questions}
+
+\begin{enumerate}
+\item What is the limit of $\eta(n)/n$, where $\eta(n)$ is the largest ISI energy of a tree with $n$ vertices, and
+which trees attain $\eta(n)$? By Section~\ref{sec:isi} the limit exists and is larger than $1.2948$, whereas the paths
+give $4/\pi=1.2732\dots$
+\item For which graphs $G$ is Conjecture~\ref{conj:gain} true? By Section~\ref{sec:gain} and \cite{KKP} they include
+the bipartite graphs, the complete graphs and the graphs with one cycle.
+\item Caro and Tuza \cite[Problem 44]{CT} also ask for the largest product if the edges of $K_n$ are distributed among
+more than two graphs. They do not know the largest sum already for three graphs \cite[Problem 48]{CT}.
+\end{enumerate}
+
+\subsection*{Acknowledgments}
+The proofs, the programs and the text were made with generative AI tools under the author's direction. The author
+takes full responsibility for the contents.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{AKVV}
+S. Antunovi\'c, T. Kokan, T. Vojkovi\'c, and D. Vuki\v{c}evi\'c, Exponential generalised network descriptors,
+\emph{Adv. Math. Commun.} \textbf{13} (2019), 405-420. \href{https://arxiv.org/abs/1712.01245}{arXiv:1712.01245}.
+
+\bibitem{AHprox}
+M. Aouchiche and P. Hansen, Proximity and remoteness in graphs: results and conjectures, \emph{Networks} \textbf{58}
+(2011), 95-102. \href{https://doi.org/10.1002/net.20450}{doi:10.1002/net.20450}.
+
+\bibitem{AHsurvey}
+M. Aouchiche and P. Hansen, A survey of Nordhaus-Gaddum type relations, \emph{Discrete Appl. Math.} \textbf{161}
+(2013), 466-546. \href{https://doi.org/10.1016/j.dam.2011.12.018}{doi:10.1016/j.dam.2011.12.018}.
+
+\bibitem{CT}
+Y. Caro and Zs. Tuza, Nordhaus-Gaddum-type theorems for maximum average degree, \emph{J. Graph Theory}, published
+online 28 August 2026. \href{https://doi.org/10.1002/jgt.70119}{doi:10.1002/jgt.70119}. Extended version:
+\href{https://arxiv.org/abs/2505.04929v2}{arXiv:2505.04929v2}.
+
+\bibitem{DaySo}
+J. Day and W. So, Graph energy change due to edge deletion, \emph{Linear Algebra Appl.} \textbf{428} (2008),
+2070-2078. \href{https://doi.org/10.1016/j.laa.2007.11.009}{doi:10.1016/j.laa.2007.11.009}.
+
+\bibitem{HF}
+S. Hafeez and R. Farooq, Inverse sum indeg energy of graphs, \emph{IEEE Access} \textbf{7} (2019), 100860-100866.
+\href{https://doi.org/10.1109/ACCESS.2019.2929528}{doi:10.1109/ACCESS.2019.2929528}.
+\href{https://arxiv.org/abs/1905.03948}{arXiv:1905.03948}.
+
+\bibitem{HAKS}
+H. Hatefi, H. Abdollahzadeh Ahangar, R. Khoeilar, and S. M. Sheikholeslami, On the inverse sum indeg energy of trees,
+\emph{Asian-Eur. J. Math.} \textbf{15} (2022), no. 9, 2250176.
+\href{https://doi.org/10.1142/S1793557122501765}{doi:10.1142/S1793557122501765}.
+
+\bibitem{KKP}
+M. R. Kannan, N. Kumar, and S. Pragada, Normalized Laplacians for gain graphs, \emph{Amer. J. Combin.} \textbf{1}
+(2022), 20-39. \href{https://arxiv.org/abs/2009.13788}{arXiv:2009.13788}.
+
+\bibitem{LW}
+H.-J. Lai and G. Weng, Strength and fractional arboricity of complementary graphs, \emph{Discrete Math.} \textbf{143}
+(1995), 141-151. \href{https://doi.org/10.1016/0012-365X(95)00012-L}{doi:10.1016/0012-365X(95)00012-L}.
+
+\bibitem{ZGE}
+S. Zangi, M. Ghorbani, and M. Eslampour, On the eigenvalues of some matrices based on vertex degree, \emph{Iranian J.
+Math. Chem.} \textbf{9} (2018), 149-156.
+
+\bibitem{Ze}
+B. Zelinka, Medians and peripherians of trees, \emph{Arch. Math. (Brno)} \textbf{4} (1968), 87-95.
+\url{https://dml.cz/dmlcz/104654}.
+
+\end{thebibliography}
+
+\end{document}
