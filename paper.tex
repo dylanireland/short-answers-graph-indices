@@ -42,7 +42,7 @@ We answer four published questions, each in a section that can be read alone. (1
 product of the maximum average degrees of a graph with $n$ vertices and its complement. Only a complete graph $K_x$
 with isolated vertices and its complement attain it, where $x$ is about $n/\sqrt3$. The same proof gives the extremal
 graphs for the sum, another problem in their paper. (2) Hafeez and Farooq conjectured that the path has the largest
-inverse sum indeg energy of all trees with $n$ vertices. This is true only for $n\le6$ and $n=8$. (3) Antunovi\'c,
+inverse sum indeg energy of all trees with $n$ vertices. This is true only for $n\le6$ and $n=8$. That it is false, first for $n=7$, was shown before by Patel; the complete answer is new. (3) Antunovi\'c,
 Kokan, Vojkovi\'c and Vuki\v{c}evi\'c conjectured that the largest exponentially weighted transmission in a connected
 graph is at least that of the cycle. We prove this for every decreasing function of the distance, with equality only
 for paths and cycles. (4) Kannan, Kumar and Pragada conjectured that a connected gain graph is balanced if its
@@ -85,6 +85,10 @@ known before.
 \medskip
 \caption{The four questions. The numbers on the left are those of the sections.}\label{tab:questions}
 \end{table}
+
+Patel \cite{Patel} was the first to refute the conjecture on the inverse sum indeg energy. That solution of August 2026 has the same counterexample
+with seven vertices and the same family of trees for $n=3k+4$. The first version of this paper did not know it. Section~\ref{sec:isi} says what is
+new here: the answer for every $n$.
 
 Two of the four guesses are right and two are wrong. In two sections we prove more than was asked: the proof in
 Section~\ref{sec:mad} answers two questions at once, and the theorem in Section~\ref{sec:dist} holds for all
@@ -296,6 +300,12 @@ energy is the path $P_n$.
 The statement about the star was proved by Hatefi, Abdollahzadeh Ahangar, Khoeilar and Sheikholeslami \cite{HAKS}. We
 settle the statement about the path.
 
+The statement about the path was refuted first by Patel \cite{Patel}, in a solution posted on MathDB in August 2026, which we did not know when we
+found our proof. It contains the tree $A_7$ below with the exact comparison of the energies of $A_7$ and $P_7$, the trees $A_n$ for $n=3k+4$ (called
+$C_k$ there), the reduction of their spine and legs to blocks of order three, and a proof of $E(A_{3k+4})>E(P_{3k+4})$ for all sufficiently large even $k$.
+New here are the trees for the other two residue classes of $n$ modulo $3$, sharper estimates, and the comparison of finitely many trees with
+a program. Together they show for every $n$ whether the path is the best tree, and they give the limits in Theorem~\ref{thm:isi}.
+
 For $n\ge7$ let $k=\lfloor(n-4)/3\rfloor$ and $r=n-4-3k$, so that $r\in\{0,1,2\}$. The tree $A_n$ consists of a path
 $u_1u_2\cdots u_k$, the \emph{spine}, and of paths that we call legs and that are joined to the spine by an edge at
 one of their ends. There is a leg with two vertices at every $u_i$, a second leg with two vertices at $u_k$, and one
@@ -339,7 +349,7 @@ $\frac65$ for the edges between the spine and the legs. In a leg the entry of th
 other entries are $1$. In $S(P_n)$ with $n\ge4$ the entries of the two edges at the ends are $\frac23$, and all others
 are $1$.
 
-The case $n=7$ can be done by hand. The tree $A_7$ has a vertex $u_1$ with three legs of two vertices. In a suitable
+The case $n=7$ can be done by hand, and Patel \cite{Patel} did it first. The tree $A_7$ has a vertex $u_1$ with three legs of two vertices. In a suitable
 order of the vertices $S(A_7)$ has the blocks $0,N$ in the first rows and $N^T,0$ in the last rows, where the rows of
 $N$ belong to the three neighbors of $u_1$. Then $NN^T=\frac49I+\frac{36}{25}J$, where $J$ is the $3\times3$ matrix
 with all entries $1$. The eigenvalues of $NN^T$ are $\frac49,\frac49$ and $\frac49+\frac{108}{25}=\frac{1072}{225}$.
@@ -902,6 +912,10 @@ M. R. Kannan, N. Kumar, and S. Pragada, Normalized Laplacians for gain graphs, \
 \bibitem{LW}
 H.-J. Lai and G. Weng, Strength and fractional arboricity of complementary graphs, \emph{Discrete Math.} \textbf{143}
 (1995), 141-151. \href{https://doi.org/10.1016/0012-365X(95)00012-L}{doi:10.1016/0012-365X(95)00012-L}.
+
+\bibitem{Patel}
+S. Patel, Solution to ``The extremal inverse sum indegree energy conjecture for trees'', MathDB, August 2026,
+\url{https://mathdb.com/p/i2ad791fa55d/the-extremal-inverse-sum-indegree-energy-conjecture-for-tree}.
 
 \bibitem{ZGE}
 S. Zangi, M. Ghorbani, and M. Eslampour, On the eigenvalues of some matrices based on vertex degree, \emph{Iranian J.

@@ -13,6 +13,8 @@ questions about graphs that others asked in print. They are independent of each 
 | 4 | S. Antunović, T. Kokan, T. Vojković, D. Vukičević [3], Conjecture 5 | Is some vertex always at least as close to all others as the vertices of a cycle are, if closeness is measured with exponential weights? | Yes, and for every other decreasing weight, too. Only paths and cycles are not better than the cycle. |
 | 5 | M. R. Kannan, N. Kumar, S. Pragada [4], Conjecture 4.7 | Does the largest eigenvalue of the normalized Laplacian show whether a gain graph is balanced? | No. Four vertices are enough for a counterexample, and three are not. |
 
+**The answer on the inverse sum indeg energy was partly known.** Shivam Patel refuted that conjecture first, in a [solution on MathDB](https://mathdb.com/p/i2ad791fa55d/the-extremal-inverse-sum-indegree-energy-conjecture-for-tree) of August 2026, with the same tree on seven vertices and a family of larger ones. The first version of this paper did not know it. New here is the answer for every number of vertices.
+
 ## Examples that fit on this page
 
 ### A tree that beats the path
