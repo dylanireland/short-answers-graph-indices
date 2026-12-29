@@ -41,7 +41,7 @@ fractions. The last line has to be CONFIRMED.
     python3 second_check.py
 
 This takes about half a minute. It shares no code with the other programs and uses other methods. It needs the file
-graphs.json, which has all 1044 graphs with seven vertices. Both programs run on GitHub after every change.
+graphs.json, which has all 1044 graphs with seven vertices.
 
 The proofs in the paper hold for all numbers of vertices. Only one of them uses a computation: in Section 3 the trees with at
 most 8 vertices, and one tree for every n from 9 to 96, are compared with the path by isi_energy.py, without rounding errors.
