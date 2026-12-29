@@ -15,6 +15,8 @@ questions about graphs that others asked in print. They are independent of each 
 
 **The answer on the inverse sum indeg energy was partly known.** Shivam Patel refuted that conjecture first, in a [solution on MathDB](https://mathdb.com/p/i2ad791fa55d/the-extremal-inverse-sum-indegree-energy-conjecture-for-tree) of August 2026, with the same tree on seven vertices and a family of larger ones. The first version of this paper did not know it. New here is the answer for every number of vertices.
 
+The paper is on Hexagon: [hexagon:2612.07646](https://hexagonmath.org/2612.07646).
+
 ## Examples that fit on this page
 
 ### A tree that beats the path
